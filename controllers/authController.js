@@ -23,7 +23,11 @@ exports.login = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ username });
+    // Accounts are stored in lowercase; accept either username or email
+    const identifier = username.toLowerCase().trim();
+    const user = await User.findOne({
+      $or: [{ username: identifier }, { email: identifier }]
+    });
 
     if (!user) {
       return res.status(400).json({

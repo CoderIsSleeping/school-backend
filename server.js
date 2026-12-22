@@ -9,6 +9,9 @@ const connectDB = require('./config/db');
 
 const app = express();
 
+// Behind Render's proxy: use the visitor's own IP, so rate limits are per visitor
+app.set('trust proxy', 1);
+
 // Connect Database
 connectDB();
 
@@ -46,6 +49,7 @@ app.use(fileUpload({
   useTempFiles: true,
   tempFileDir: '/tmp/',
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
+  abortOnLimit: true, // reject oversized files instead of cutting them short
 }));
 
 // Routes

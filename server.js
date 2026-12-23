@@ -5,7 +5,9 @@ const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const fileUpload = require('express-fileupload');
 require('dotenv').config();
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
+const keepAwake = require('./config/keepAwake');
 
 const app = express();
 
@@ -29,6 +31,15 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   credentials: true
 }));
+
+// Health check for uptime pings. Sits before the rate limiter so pings are never blocked.
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'not connected',
+    uptimeSeconds: Math.round(process.uptime()),
+  });
+});
 
 // Rate Limiting
 const generalLimiter = rateLimit({
@@ -80,6 +91,7 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 const server = app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
+  keepAwake();
 });
 
 process.on('SIGTERM', () => {

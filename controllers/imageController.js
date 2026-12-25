@@ -1,15 +1,9 @@
-const cloudinary = require('cloudinary').v2;
+const cloudinary = require('../config/cloudinary');
 const fs = require('fs');
 const Image = require('../models/Image');
 
-// Configure Cloudinary
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
-});
-
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 exports.uploadImage = async (req, res) => {
   let tempFilePath = null;
@@ -28,6 +22,10 @@ exports.uploadImage = async (req, res) => {
         success: false, 
         message: 'Invalid file type. Allowed: JPEG, PNG, WebP, GIF' 
       });
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      return res.status(413).json({ success: false, message: 'Photos can be up to 5 MB' });
     }
 
     // Upload to Cloudinary with compression

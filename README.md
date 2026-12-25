@@ -76,10 +76,25 @@ npm start
 ### Notices
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `POST` | `/api/notices/create` | ✅ | Create notice |
-| `GET` | `/api/notices/all?page=1&limit=20` | ❌ | Get paginated notices |
+| `POST` | `/api/notices/create` | ✅ | Create notice. Form fields: `heading`, `details`, `category` (`general` or `examination`), optional `pdf` |
+| `GET` | `/api/notices/all?page=1&limit=20` | ❌ | Get paginated notices. Add `&category=examination` for exam notices only |
 | `GET` | `/api/notices/latest` | ❌ | Get latest notice |
-| `DELETE` | `/api/notices/:id` | ✅ | Delete notice |
+| `DELETE` | `/api/notices/:id` | ✅ | Delete notice and its PDF |
+
+### Syllabus and timetables
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/api/documents/all` | ❌ | Get every uploaded syllabus and timetable |
+| `PUT` | `/api/documents/:type/:className` | ✅ | Upload or replace a PDF (form field `pdf`), e.g. `/syllabus/Class 1` |
+| `DELETE` | `/api/documents/:type/:className` | ✅ | Remove it |
+
+PDFs can be up to 10 MB. Free Cloudinary accounts must turn on
+**Settings > Security > Allow delivery of PDF and ZIP files**, or uploads are refused with a message saying so.
+
+### Health
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/api/health` | ❌ | Server and database status. The server calls it every 10 minutes on Render to stay awake |
 
 ## Project Structure
 

@@ -8,6 +8,7 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const keepAwake = require('./config/keepAwake');
+const cleanTempFiles = require('./middleware/cleanTempFiles');
 
 const app = express();
 
@@ -59,14 +60,17 @@ app.use(express.urlencoded({ extended: true }));
 app.use(fileUpload({
   useTempFiles: true,
   tempFileDir: '/tmp/',
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB, for PDFs. Photos have their own 5MB limit
+  defParamCharset: 'utf8', // keep Hindi file names readable
   abortOnLimit: true, // reject oversized files instead of cutting them short
 }));
+app.use(cleanTempFiles);
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/images', require('./routes/images'));
 app.use('/api/notices', require('./routes/notices'));
+app.use('/api/documents', require('./routes/documents'));
 
 // Health Check
 app.get('/', (req, res) => {

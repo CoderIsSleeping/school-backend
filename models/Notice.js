@@ -1,4 +1,7 @@
 const mongoose = require('mongoose');
+const pdfFile = require('./pdfFile');
+
+const CATEGORIES = ['general', 'examination'];
 
 const noticeSchema = new mongoose.Schema({
   heading: { 
@@ -9,10 +12,13 @@ const noticeSchema = new mongoose.Schema({
   },
   details: { 
     type: String, 
-    required: [true, 'Details are required'],
+    // A notice can be just a heading and a PDF
+    required: [function () { return !this.attachment; }, 'Details are required'],
     trim: true,
     maxlength: [5000, 'Details cannot exceed 5000 characters']
-  }
+  },
+  category: { type: String, enum: CATEGORIES, default: 'general' },
+  attachment: pdfFile
 }, { timestamps: true });
 
 noticeSchema.index({ createdAt: -1 });

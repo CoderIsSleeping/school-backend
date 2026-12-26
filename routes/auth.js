@@ -6,11 +6,13 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middleware/auth');
 const adminMiddleware = require('../middleware/admin');
+const visitorKey = require('../utils/visitorKey');
 
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
+  keyGenerator: visitorKey,
   message: {
     success: false,
     message: 'Too many login attempts, please try again after 15 minutes'

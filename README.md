@@ -79,6 +79,7 @@ npm start
 | `POST` | `/api/notices/create` | ✅ | Create notice. Form fields: `heading`, `details`, `category` (`general` or `examination`), optional `pdf` |
 | `GET` | `/api/notices/all?page=1&limit=20` | ❌ | Get paginated notices. Add `&category=examination` for exam notices only |
 | `GET` | `/api/notices/latest` | ❌ | Get latest notice |
+| `GET` | `/api/notices/live` | ❌ | Stays open and sends a `notices` event whenever a notice is posted or deleted |
 | `DELETE` | `/api/notices/:id` | ✅ | Delete notice and its PDF |
 
 ### Syllabus and timetables

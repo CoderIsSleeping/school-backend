@@ -1,5 +1,6 @@
 const Notice = require('../models/Notice');
 const { savePdf, deletePdf } = require('../utils/pdfStorage');
+const { announceNotices } = require('../utils/liveUpdates');
 
 exports.createNotice = async (req, res) => {
   try {
@@ -24,6 +25,7 @@ exports.createNotice = async (req, res) => {
       throw dbError;
     }
 
+    announceNotices();
     res.status(201).json({ 
       success: true, 
       message: 'Notice created successfully',
@@ -90,6 +92,7 @@ exports.deleteNotice = async (req, res) => {
     }
 
     await Notice.findByIdAndDelete(req.params.id);
+    announceNotices();
     if (notice.attachment) await deletePdf(notice.attachment.publicId);
     res.json({ success: true, message: 'Notice deleted successfully' });
   } catch (error) {

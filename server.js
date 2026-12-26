@@ -9,6 +9,8 @@ const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const keepAwake = require('./config/keepAwake');
 const cleanTempFiles = require('./middleware/cleanTempFiles');
+const liveUpdates = require('./utils/liveUpdates');
+const visitorKey = require('./utils/visitorKey');
 
 const app = express();
 
@@ -45,7 +47,8 @@ app.get('/api/health', (req, res) => {
 // Rate Limiting
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100,
+  max: 500, // a whole school's phones can share one internet address
+  keyGenerator: visitorKey,
   message: { success: false, message: 'Too many requests, please try again later' }
 });
 app.use(generalLimiter);
@@ -100,6 +103,7 @@ const server = app.listen(PORT, () => {
 
 process.on('SIGTERM', () => {
   console.log('SIGTERM received. Shutting down gracefully...');
+  liveUpdates.closeAll();
   server.close(() => {
     console.log('Server closed');
     process.exit(0);
